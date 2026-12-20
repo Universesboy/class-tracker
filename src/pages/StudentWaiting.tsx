@@ -8,6 +8,23 @@ import { useAuth } from '../contexts/AuthContext';
 // so a student account has nothing to load yet.
 const StudentWaiting: React.FC = () => {
   const { currentUser, logout } = useAuth();
+  if (currentUser?.profileLoadFailed) {
+    return (
+      <Container maxWidth="sm" sx={{ mt: 6 }}>
+        <Paper elevation={3} sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', borderRadius: 2 }}>
+          <Typography variant="h5" component="h1" gutterBottom align="center">
+            Couldn't load your account
+          </Typography>
+          <Typography variant="body1" color="text.secondary" align="center" sx={{ mb: 3 }}>
+            Check your connection and try again.
+          </Typography>
+          <Button variant="contained" onClick={() => window.location.reload()}>
+            Try again
+          </Button>
+        </Paper>
+      </Container>
+    );
+  }
   return (
     <Container maxWidth="sm" sx={{ mt: 6 }}>
       <Paper elevation={3} sx={{ p: 4, display: 'flex', flexDirection: 'column', alignItems: 'center', borderRadius: 2 }}>

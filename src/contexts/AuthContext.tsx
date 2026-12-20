@@ -89,7 +89,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         uid: firebaseUser.uid,
         email: firebaseUser.email || '',
         displayName: firebaseUser.displayName || '',
-        role: UserRole.Student // Default to Student role
+        role: UserRole.Student, // No access until the profile can be read
+        profileLoadFailed: true
       };
     }
   }

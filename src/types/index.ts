@@ -49,6 +49,9 @@ export interface User {
   email: string;
   displayName?: string;
   role: UserRole;
+  // True when the users/{uid} profile could not be read (offline, error):
+  // the role is then unknown, not "student".
+  profileLoadFailed?: boolean;
 }
 
 // Calculate remaining classes
