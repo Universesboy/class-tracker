@@ -18,8 +18,11 @@ const StudentWaiting: React.FC = () => {
           <Typography variant="body1" color="text.secondary" align="center" sx={{ mb: 3 }}>
             Check your connection and try again.
           </Typography>
-          <Button variant="contained" onClick={() => window.location.reload()}>
+          <Button variant="contained" onClick={() => window.location.reload()} sx={{ mb: 1 }}>
             Try again
+          </Button>
+          <Button variant="text" onClick={() => logout()}>
+            Sign out
           </Button>
         </Paper>
       </Container>
