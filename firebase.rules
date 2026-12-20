@@ -6,6 +6,14 @@
 // New accounts can only give themselves the "student" role; an admin role is
 // set by hand in the Firebase console (Firestore → users → role = "admin").
 // Tests: tests/firestore-rules.test.mjs (npm run test:rules).
+//
+// These rules are NOT deployed by the GitHub Pages workflow. Before deploying:
+// 1. In the Firebase console, open Firestore → users. Every real coach must
+//    have role "admin"; change any other account with role "admin" (the old
+//    Register page let anyone pick Admin, and defaulted to it) to "student".
+// 2. firebase deploy --only firestore:rules   (or paste this file into
+//    Firebase console → Firestore → Rules and Publish).
+// 3. Sign in as a coach and open Students to confirm the data still loads.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {

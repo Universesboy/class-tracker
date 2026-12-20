@@ -42,6 +42,18 @@
      - Authentication functions properly
      - All features are operational
 
+## Firestore security rules (deployed separately)
+
+The Pages workflow only publishes the web app. `firebase.rules` must be
+published by hand whenever it changes:
+
+1. Firebase console → Firestore → `users`: every real coach has `role: "admin"`;
+   any other `admin` account is set to `"student"`.
+2. `npm run test:rules` (Firestore emulator, needs Java 21+).
+3. `firebase deploy --only firestore:rules`, or paste `firebase.rules` into
+   Firebase console → Firestore → Rules → Publish.
+4. Sign in as a coach and check that Students loads.
+
 ## Troubleshooting
 
 If you encounter routing issues:

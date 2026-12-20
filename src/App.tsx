@@ -12,6 +12,7 @@ import Attendance from './pages/Attendance';
 import RecordPurchase from './pages/RecordPurchase';
 import StudentAttendanceHistory from './pages/StudentAttendanceHistory';
 import NotFound from './pages/NotFound';
+import StudentWaiting from './pages/StudentWaiting';
 import { UserRole } from './types';
 
 // Protected route wrapper
@@ -28,6 +29,12 @@ const ProtectedRoute = ({
     return <Navigate to="/login" />;
   }
   
+  // Every data page reads coach-only collections (see firebase.rules), so
+  // a non-coach account gets an explanation instead of empty, failing pages.
+  if (userRole !== UserRole.Admin) {
+    return <StudentWaiting />;
+  }
+
   if (requiredRole && userRole !== requiredRole) {
     return <Navigate to="/" />;
   }
