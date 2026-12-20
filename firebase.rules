@@ -1,30 +1,46 @@
 // Firestore security rules
+//
+// Only coaches with role "admin" in /users/{uid} may read or change student,
+// purchase and attendance records. Anyone can create a Firebase account from
+// the Register page, so "signed in" alone must never be enough.
+// New accounts can only give themselves the "student" role; an admin role is
+// set by hand in the Firebase console (Firestore → users → role = "admin").
+// Tests: tests/firestore-rules.test.mjs (npm run test:rules).
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow authenticated users to read/write their own data
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow update, delete: if request.auth != null && request.auth.uid == userId;
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == userId);
+      // Self sign-up may only create a student profile.
+      allow create: if signedIn() && request.auth.uid == userId
+        && request.resource.data.role == 'student';
+      // Users may edit their own profile but never their role.
+      allow update: if (signedIn() && request.auth.uid == userId
+          && request.resource.data.role == resource.data.role)
+        || isAdmin();
+      allow delete: if isAdmin();
     }
-    
-    // Allow authenticated users to read all students
+
     match /students/{studentId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if request.auth != null;
+      allow read, write: if isAdmin();
     }
-    
-    // Allow authenticated users to manage purchases
+
     match /purchases/{purchaseId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if request.auth != null;
+      allow read, write: if isAdmin();
     }
-    
-    // Allow authenticated users to manage attendance
+
     match /attendances/{attendanceId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if request.auth != null;
+      allow read, write: if isAdmin();
     }
   }
-} 
+}

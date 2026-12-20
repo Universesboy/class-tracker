@@ -16,7 +16,7 @@ interface AuthContextType {
   userRole: UserRole | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name: string, role: UserRole) => Promise<void>;
+  register: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
 }
@@ -125,7 +125,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  async function register(email: string, password: string, name: string, role: UserRole) {
+  async function register(email: string, password: string, name: string) {
+    // Self sign-up always creates a student account; the Firestore rules refuse
+    // any other role. Coach (admin) accounts are promoted in the Firebase console.
+    const role = UserRole.Student;
     try {
       // Create the user in Firebase Authentication
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -143,21 +146,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
         console.warn('Firestore permission error. User created in Auth but not in Firestore:', firestoreError);
         console.warn('Please update your Firestore security rules in the Firebase Console.');
         
-        // Show instructions in the console for updating security rules
-        console.info(`
-To fix this error, go to Firebase Console → Firestore Database → Rules and update with:
-
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-
-This will temporarily allow all authenticated users to read/write. For production, use more restrictive rules.
-        `);
       }
       
       // Set the user in state even if Firestore failed

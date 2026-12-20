@@ -8,22 +8,15 @@ import {
   Container,
   Alert,
   Link as MuiLink,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  SelectChangeEvent
 } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { UserRole } from '../types';
 
 const Register: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [name, setName] = useState('');
-  const [role, setRole] = useState<UserRole>(UserRole.Admin);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { register } = useAuth();
@@ -50,7 +43,7 @@ const Register: React.FC = () => {
     try {
       setError('');
       setLoading(true);
-      await register(email, password, name, role);
+      await register(email, password, name);
       navigate('/');
     } catch (err: any) {
       console.error('Registration error:', err);
@@ -58,10 +51,6 @@ const Register: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleRoleChange = (event: SelectChangeEvent) => {
-    setRole(event.target.value as UserRole);
   };
 
   return (
@@ -142,19 +131,9 @@ const Register: React.FC = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
-            <FormControl fullWidth margin="normal">
-              <InputLabel id="role-label">Role</InputLabel>
-              <Select
-                labelId="role-label"
-                id="role"
-                value={role}
-                label="Role"
-                onChange={handleRoleChange}
-              >
-                <MenuItem value={UserRole.Admin}>Admin</MenuItem>
-                <MenuItem value={UserRole.Student}>Student</MenuItem>
-              </Select>
-            </FormControl>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              New accounts are student accounts. A coach account is set up by the admin.
+            </Typography>
             <Button
               type="submit"
               fullWidth
